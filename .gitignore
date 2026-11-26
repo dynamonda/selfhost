@@ -57,6 +57,15 @@ compose/leantime/data/*
 compose/leantime/data/*/*
 !compose/leantime/data/*/.gitkeep
 
+# kavita
+# jellyfin と同じく、bind mount 先のディレクトリだけ .gitkeep ごと追跡する。
+# 1000:1000 で動くので、docker に root 所有で作らせると起動できない。
+# 本の置き場所 (~/books) はリポジトリの外にある。
+compose/kavita/data/*
+!compose/kavita/data/config/
+compose/kavita/data/*/*
+!compose/kavita/data/*/.gitkeep
+
 # 各サービスの .env（DB パスワードや JWT 鍵を含む。.env.example だけ追跡する）
 compose/*/.env
 

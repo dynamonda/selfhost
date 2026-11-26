@@ -110,6 +110,7 @@ sudo でもよいが、docker 経由なら sudo の端末が無くても直せ�
 | memos | 特になし |
 | immich | `docker compose stop` で 4 コンテナとも止まる。`data/model-cache` と `data/redis` が除外されている (上の手順 3 で戻る) |
 | leantime | `docker compose stop` で MySQL も一緒に止まる。`data/logs` が除外されている (上の手順 3 で戻る) |
+| kavita | `data/config` の下の `cache` `temp` `logs` `backups` が除外されている (上の手順 3 では戻らないが、Kavita が作り直す)。本 (`~/books`) はバックアップしていない |
 
 ## media-sync のセットアップ
 

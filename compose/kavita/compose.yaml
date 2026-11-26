@@ -1,0 +1,46 @@
+# Kavita 0.9.1 系。電子書籍 (epub / pdf / cbz など) と漫画のリーダーサーバー。
+# 公式イメージ 1 コンテナ、DB は中に抱えた SQLite (kavita.db)。
+# 元: https://wiki.kavitareader.com/installation/docker/
+#
+# 秘密情報を env で渡すものがないので .env は無い。JWT の署名鍵 (TokenKey) は
+# 初回起動時に Kavita が乱数で作り直し、./data/config/appsettings.json に書く
+# (イメージ同梱の固定値のまま動かないことを確認済み)。
+#
+# イメージは 0.9.1 に固定している。中身は v0.9.1.4 で、0.9.1.x のパッチ版が出たら
+# このタグが上書きされる。latest だと次のマイナー版に勝手に上がり、起動時に
+# DB マイグレーションが走る。0.9.1.4 のようなパッチ版のタグは Docker Hub に無い。
+
+services:
+  kavita:
+    image: jvmilazz0/kavita:0.9.1
+    container_name: kavita
+    # イメージに USER 指定がなく root で動く。公式は PUID/PGID 対応を
+    # entrypoint ごと削除している (Synology で問題が出たため)。
+    # entrypoint は appsettings.json を ./data/config にコピーする以外に root を
+    # 要する処理をせず、Kavita 自身も /kavita/config の外には書かないので、
+    # 1000:1000 で起動すれば ./data 配下が全部 dynamonda 所有になる。
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+    ports:
+      - "10108:5000"
+    volumes:
+      # kavita.db (SQLite)、表紙・ブックマーク・テーマ、ログ、展開キャッシュ。
+      # コンテナ側のパスは公式が「変えてはいけない」としている。
+      - ./data/config:/kavita/config
+      # 本の置き場所。filebrowser からアップロードできるよう、リポジトリの外の
+      # ~/books に置いている。Kavita は本を読むだけなので読み取り専用にする。
+      # 管理画面でライブラリを作るときは、この /books 配下のパスを指定する
+      # (例: /books/manga)。~/books は docker に作らせると root 所有になるので、
+      # 起動する前にあること (README 参照)。
+      - /home/dynamonda/books:/books:ro
+    environment:
+      - TZ=Asia/Tokyo
+    restart: unless-stopped
+    # healthcheck はイメージ側に入っている (curl http://localhost:5000/api/health)。
+    # 停止そのものは 1 秒ほどで終わるが、ライブラリのスキャン中に止めたときの
+    # ために猶予を持たせる。バックアップ (QUIESCE=stop) が SQLite をクリーンに
+    # 閉じさせるためでもある。
+    stop_grace_period: 30s
